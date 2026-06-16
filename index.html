@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>세계 랜드마크 틀린그림찾기</title>
+
+    <!-- Tailwind CSS -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+        body {
+
+            font-family: 'Jua', sans-serif;
+
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+
+            user-select: none;
+
+            -webkit-user-select: none;
+
+        }
+
+        /* 흔들림 효과 (오답 시) */
+
+        .shake {
+
+            animation: shake 0.5s;
+
+        }
+
+        @keyframes shake {
+
+            0%, 100% { transform: translateX(0); }
+
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+
+        }
+
+        /* 펄스 효과 (시간 촉박 시) */
+
+        .pulse-red {
+
+            animation: pulse-red 1s infinite;
+
+        }
+
+        @keyframes pulse-red {
+
+            0%, 100% { background-color: rgba(239, 68, 68, 0.2); }
+
+            50% { background-color: rgba(239, 68, 68, 0.6); }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="min-h-screen text-white flex flex-col items-center justify-between p-2 sm:p-4 overflow-x-hidden">
+
+
+ 
+
+    <!-- 헤더 영역 -->
+
+    <header class="w-full max-w-5xl flex flex-col sm:flex-row justify-between items-center bg-gray-900/80 backdrop-blur-md rounded-2xl p-4 mb-4 border border-purple-500/30 gap-4">
+
+        <div class="flex items-center gap-3">
+
+            <div class="bg-gradient-to-r from-pink-500 to-purple-600 p-2.5 rounded-xl shadow-lg shadow-purple-500/20">
+
+                <i class="fa-solid fa-earth-asia text-2xl text-white"></i>
+
+            </div>
+
+            <div>
+
+                <h1 class="text-xl sm:text-2xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-300">
+
+                    세계 랜드마크 틀린그림찾기
+
+                </h1>
+
+                <p class="text-xs text-gray-400" id="stage-difficulty">현재 난이도: 보통 (Level 1)</p>
+
+            </div>
+
+        </div>
+
+
+ 
+
+        <!-- 게임 정보 상태바 -->
+
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-sm sm:text-base">
+
+            <!-- 레벨 -->
+
+            <div class="bg-gray-800/80 px-3 py-1.5 rounded-xl border border-gray-700/50 flex items-center gap-2">
+
+                <span class="text-gray-400 text-xs">STAGE</span>
+
+                <span id="level-display" class="font-bold text-yellow-400 text-lg">1</span>
+
+            </div>
+
+            <!-- 제한 시간 -->
+
+            <div id="timer-container" class="bg-gray-800/80 px-4 py-1.5 rounded-xl border border-gray-700/50 flex items-center gap-2 transition-all duration-300">
+
+                <i class="fa-solid fa-clock text-rose-400"></i>
+
+                <span id="timer-display" class="font-mono font-bold text-lg min-w-[70px] text-center">03:00</span>
+
+            </div>
+
+            <!-- 목숨 (하트) -->
+
+            <div class="bg-gray-800/80 px-4 py-1.5 rounded-xl border border-gray-700/50 flex items-center gap-1">
+
+                <span class="text-gray-400 text-xs mr-1">LIFE</span>
+
+                <div id="heart-container" class="flex items-center gap-1 text-rose-500 text-lg">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <i class="fa-solid fa-heart"></i>
+
+                </div>
+
+            </div>
+
+            <!-- 찾은 개수 -->
+
+            <div class="bg-gray-800/80 px-4 py-1.5 rounded-xl border border-gray-700/50 flex items-center gap-2">
+
+                <span class="text-gray-400 text-xs">FOUND</span>
+
+                <span class="font-bold text-emerald-400 text-lg" id="found-display">0 / 5</span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+ 
+
+    <!-- 메인 게임 영역 -->
+
+    <main class="w-full max-w-5xl flex-grow flex flex-col items-center justify-center gap-4" id="game-main">
+
+       
+
+        <!-- 스테이지 정보 카드 -->
+
+        <div class="text-center mb-1">
+
+            <h2 id="landmark-title" class="text-2xl sm:text-3xl font-extrabold text-yellow-300 drop-shadow-md">파리 에펠탑 (프랑스)</h2>
+
+            <p id="landmark-desc" class="text-xs sm:text-sm text-gray-300 mt-1">세계에서 가장 유명한 탑이자 파리의 상징적인 건축물입니다.</p>
+
+        </div>
+
+
+ 
+
+        <!-- 그림판 비교 그리드 (좌/우 배치) -->
+
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-center justify-center">
+
+           
+
+
+            <!-- 왼쪽: 원본 이미지 영역 -->
+
+            <div class="flex flex-col items-center">
+
+                <span class="mb-1 text-xs text-purple-300 bg-purple-950/60 px-3 py-1 rounded-full border border-purple-500/30">ORIGINAL (원본)</span>
+
+                <div class="relative overflow-hidden rounded-2xl border-4 border-emerald-500/30 shadow-2xl bg-slate-950 aspect-[4/3] w-full max-w-[480px]" id="canvas-left-container">
+
+                    <canvas id="canvas-left" class="w-full h-full block cursor-default"></canvas>
+
+                </div>
+
+            </div>
+
+
+ 
+
+            <!-- 오른쪽: 틀린그림 이미지 영역 (클릭 대상) -->
+
+            <div class="flex flex-col items-center">
+
+                <span class="mb-1 text-xs text-rose-300 bg-rose-950/60 px-3 py-1 rounded-full border border-rose-500/30">FIND 5 DIFFERENCES (틀린 그림)</span>
+
+                <div class="relative overflow-hidden rounded-2xl border-4 border-rose-500/40 shadow-2xl bg-slate-950 aspect-[4/3] w-full max-w-[480px]" id="canvas-right-container">
+
+                    <canvas id="canvas-right" class="w-full h-full block cursor-crosshair"></canvas>
+
+                   
+
+                    <!-- 클릭 시 결과 피드백 레이어 (정답 동그라미 또는 오답 X 표시가 생성됨) -->
+
+                    <div id="feedback-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                </div>
+
+            </div>
+
+
+ 
+
+        </div>
+
+
+ 
+
+        <!-- 컨트롤 버튼 -->
+
+        <div class="flex gap-4 mt-2">
+
+            <button id="btn-hint" class="bg-amber-600 hover:bg-amber-500 active:scale-95 transition-all px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-amber-950/50 border border-amber-400/40">
+
+                <i class="fa-solid fa-lightbulb"></i> 힌트 보기 (<span id="hint-count">3</span>)
+
+            </button>
+
+            <button id="btn-restart" class="bg-gray-700 hover:bg-gray-600 active:scale-95 transition-all px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 border border-gray-600">
+
+                <i class="fa-solid fa-rotate-right"></i> 처음부터 다시
+
+            </button>
+
+        </div>
+
+    </main>
+
+
+ 
+
+    <!-- 모달 레이어 (시작, 성공, 실패, 게임 엔딩) -->
+
+    <div id="modal-container" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-50 transition-all duration-300 opacity-100">
+
+        <!-- 모달 컨텐츠 박스 -->
+
+        <div id="modal-box" class="bg-gradient-to-b from-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 max-w-md w-full border-2 border-purple-500/40 text-center shadow-2xl shadow-purple-500/10">
+
+            <div id="modal-icon" class="text-6xl text-yellow-400 mb-4 animate-bounce">
+
+                <i class="fa-solid fa-plane-departure"></i>
+
+            </div>
+
+            <h2 id="modal-title" class="text-3xl font-black text-white mb-3">세계 랜드마크 여행</h2>
+
+            <p id="modal-message" class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+
+                각 나라의 아름다운 랜드마크를 보며 3분 안에 5개의 다른 곳을 모두 찾아내세요!<br>
+
+                목숨은 총 5개 주어집니다. 준비되셨나요?
+
+            </p>
+
+            <button id="modal-btn" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg shadow-purple-500/30 transition-all active:scale-98">
+
+                여행 시작하기!
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+ 
+
+    <!-- 푸터 -->
+
+    <footer class="w-full max-w-5xl text-center text-xs text-gray-500 mt-6 pb-2 border-t border-gray-800/50 pt-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+
+        <p>© 2026 랜드마크 틀린그림찾기. All Rights Reserved.</p>
+
+        <p class="text-gray-400">틀린 부분을 터치/클릭하면 동그라미가 표시됩니다.</p>
+
+    </footer>
+
+
+ 
+
+    <script>
+
+        // --- 게임 데이터 및 설정 ---
+
+        const LANDMARKS = [
+
+            {
+
+                name: "프랑스 파리 에펠탑",
+
+                desc: "1889년 마르스 광장에 세워진 탑으로, 전 세계 여행객들이 가장 사랑하는 파리의 랜드마크입니다.",
+
+                draw: (ctx, diffs, isRightCanvas, diffScale) => {
+
+                    // 하늘 배경 그리기
+
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+
+                    skyGrad.addColorStop(0, '#1e3a8a');
+
+                    skyGrad.addColorStop(1, '#3b82f6');
+
+                    ctx.fillStyle = skyGrad;
+
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+
+ 
+
+                    // 구름 그리기
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+
+                    drawCloud(ctx, 80, 60, 40);
+
+                    drawCloud(ctx, 380, 100, 50);
+
+
+ 
+
+                    // 바닥 잔디밭
+
+                    ctx.fillStyle = '#15803d';
+
+                    ctx.beginPath();
+
+                    ctx.ellipse(ctx.canvas.width/2, ctx.canvas.height + 50, ctx.canvas.width, 100, 0, 0, Math.PI, true);
+
+                    ctx.fill();
+
+
+ 
+
+                    // 에펠탑 기둥 좌우
+
+                    ctx.strokeStyle = '#d97706';
+
+                    ctx.lineWidth = 8;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(180, 260);
+
+                    ctx.quadraticCurveTo(210, 120, 230, 60);
+
+                    ctx.moveTo(300, 260);
+
+                    ctx.quadraticCurveTo(270, 120, 250, 60);
+
+                    ctx.stroke();
+
+
+ 
+
+                    // 에펠탑 가로대 및 전망대
+
+                    ctx.fillStyle = '#b45309';
+
+                    ctx.fillRect(195, 200, 90, 10);
+
+                    ctx.fillRect(215, 120, 50, 8);
+
+                    ctx.fillRect(225, 55, 30, 6);
+
+
+ 
+
+                    // 에펠탑 뾰족탑
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(240, 55);
+
+                    ctx.lineTo(240, 20);
+
+                    ctx.stroke();
+
+
+ 
+
+                    // 틀린 그림 동적 드로잉 반영
+
+                    renderDifferences(ctx, diffs, isRightCanvas, diffScale);
+
+                }
+
+            },
+
+            {
+
+                name: "미국 뉴욕 자유의 여신상",
+
+                desc: "허드슨강 리버티섬에 서 있는 평화와 자유의 상징입니다.",
+
+                draw: (ctx, diffs, isRightCanvas, diffScale) => {
+
+                    // 노을 배경
+
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+
+                    skyGrad.addColorStop(0, '#f97316');
+
+                    skyGrad.addColorStop(0.6, '#ec4899');
+
+                    skyGrad.addColorStop(1, '#8b5cf6');
+
+                    ctx.fillStyle = skyGrad;
+
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+
+ 
+
+                    // 바다
+
+                    ctx.fillStyle = '#1e1b4b';
+
+                    ctx.fillRect(0, 220, ctx.canvas.width, ctx.canvas.height - 220);
+
+
+ 
+
+                    // 태양
+
+                    ctx.fillStyle = '#fef08a';
+
+                    ctx.beginPath();
+
+                    ctx.arc(80, 100, 45, 0, Math.PI * 2);
+
+                    ctx.fill();
+
+
+ 
+
+                    // 받침대 (돌 구조물)
+
+                    ctx.fillStyle = '#64748b';
+
+                    ctx.fillRect(200, 180, 80, 50);
+
+                    ctx.fillStyle = '#475569';
+
+                    ctx.fillRect(180, 210, 120, 20);
+
+
+ 
+
+                    // 자유의 여신상 실루엣 및 본체
+
+                    ctx.fillStyle = '#0d9488';
+
+                    // 로브 몸통
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(215, 180);
+
+                    ctx.lineTo(265, 180);
+
+                    ctx.lineTo(255, 90);
+
+                    ctx.lineTo(225, 90);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 얼굴 및 왕관
+
+                    ctx.beginPath();
+
+                    ctx.arc(240, 80, 12, 0, Math.PI * 2);
+
+                    ctx.fill();
+
+                    // 왕관 뿔들
+
+                    ctx.strokeStyle = '#0d9488';
+
+                    ctx.lineWidth = 3;
+
+                    for (let i = 0; i < 5; i++) {
+
+                        let angle = Math.PI + (i * Math.PI / 4);
+
+                        ctx.beginPath();
+
+                        ctx.moveTo(240, 80);
+
+                        ctx.lineTo(240 + Math.cos(angle) * 20, 80 + Math.sin(angle) * 20);
+
+                        ctx.stroke();
+
+                    }
+
+
+ 
+
+                    // 횃불 치켜든 오른팔
+
+                    ctx.lineWidth = 7;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(250, 110);
+
+                    ctx.lineTo(275, 70);
+
+                    ctx.lineTo(275, 45);
+
+                    ctx.stroke();
+
+
+ 
+
+                    // 불꽃
+
+                    ctx.fillStyle = '#ef4444';
+
+                    ctx.beginPath();
+
+                    ctx.arc(275, 38, 8, 0, Math.PI * 2);
+
+                    ctx.fill();
+
+
+ 
+
+                    renderDifferences(ctx, diffs, isRightCanvas, diffScale);
+
+                }
+
+            },
+
+            {
+
+                name: "이집트 기자 대피라미드",
+
+                desc: "고대 이집트의 거대한 무덤이자 인류가 남긴 가장 신비한 건축물 중 하나입니다.",
+
+                draw: (ctx, diffs, isRightCanvas, diffScale) => {
+
+                    // 사막 밤하늘
+
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+
+                    skyGrad.addColorStop(0, '#020617');
+
+                    skyGrad.addColorStop(1, '#1e1b4b');
+
+                    ctx.fillStyle = skyGrad;
+
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+
+ 
+
+                    // 밤하늘 별들
+
+                    ctx.fillStyle = '#ffffff';
+
+                    for (let i = 0; i < 15; i++) {
+
+                        let sx = (i * 37) % ctx.canvas.width;
+
+                        let sy = (i * 19) % 120;
+
+                        ctx.fillRect(sx, sy, 2, 2);
+
+                    }
+
+
+ 
+
+                    // 달
+
+                    ctx.fillStyle = '#e2e8f0';
+
+                    ctx.beginPath();
+
+                    ctx.arc(380, 60, 25, 0, Math.PI*2);
+
+                    ctx.fill();
+
+
+ 
+
+                    // 모래 언덕 배경
+
+                    ctx.fillStyle = '#b45309';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(0, 260);
+
+                    ctx.quadraticCurveTo(150, 210, 480, 240);
+
+                    ctx.lineTo(480, 300);
+
+                    ctx.lineTo(0, 300);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 피라미드 1 (메인)
+
+                    ctx.fillStyle = '#d97706';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(80, 250);
+
+                    ctx.lineTo(220, 100);
+
+                    ctx.lineTo(340, 250);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 피라미드 그림자 면 (입체감)
+
+                    ctx.fillStyle = '#b45309';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(220, 100);
+
+                    ctx.lineTo(340, 250);
+
+                    ctx.lineTo(280, 250);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 피라미드 2 (작은 피라미드)
+
+                    ctx.fillStyle = '#9a3412';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(290, 240);
+
+                    ctx.lineTo(370, 160);
+
+                    ctx.lineTo(440, 240);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    renderDifferences(ctx, diffs, isRightCanvas, diffScale);
+
+                }
+
+            },
+
+            {
+
+                name: "영국 런던 빅벤",
+
+                desc: "템스강변의 국회의사당 동쪽 끝에 위치한 웅장하고 거대한 시계탑입니다.",
+
+                draw: (ctx, diffs, isRightCanvas, diffScale) => {
+
+                    // 흐린 런던 하늘
+
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+
+                    skyGrad.addColorStop(0, '#475569');
+
+                    skyGrad.addColorStop(1, '#94a3b8');
+
+                    ctx.fillStyle = skyGrad;
+
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+
+ 
+
+                    // 비구름 실루엣
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+
+                    drawCloud(ctx, 300, 70, 45);
+
+
+ 
+
+                    // 템스강 다리 교각 (하단)
+
+                    ctx.fillStyle = '#334155';
+
+                    ctx.fillRect(0, 230, ctx.canvas.width, 50);
+
+
+ 
+
+                    // 시계탑 몸체
+
+                    ctx.fillStyle = '#eab308';
+
+                    ctx.fillRect(180, 60, 70, 180);
+
+                    ctx.fillStyle = '#ca8a04';
+
+                    ctx.fillRect(175, 220, 80, 15);
+
+
+ 
+
+                    // 창문 세로줄 무늬
+
+                    ctx.fillStyle = '#854d0e';
+
+                    ctx.fillRect(195, 130, 8, 80);
+
+                    ctx.fillRect(215, 130, 8, 80);
+
+                    ctx.fillRect(235, 130, 8, 80);
+
+
+ 
+
+                    // 시계 문자판 외곽
+
+                    ctx.fillStyle = '#fef08a';
+
+                    ctx.beginPath();
+
+                    ctx.arc(215, 95, 20, 0, Math.PI * 2);
+
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#854d0e';
+
+                    ctx.lineWidth = 2;
+
+                    ctx.stroke();
+
+
+ 
+
+                    // 시계 바늘
+
+                    ctx.strokeStyle = '#000000';
+
+                    ctx.lineWidth = 2;
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(215, 95);
+
+                    ctx.lineTo(215, 83); // 분침
+
+                    ctx.moveTo(215, 95);
+
+                    ctx.lineTo(225, 95); // 시침
+
+                    ctx.stroke();
+
+
+ 
+
+                    // 뾰족 지붕
+
+                    ctx.fillStyle = '#0f172a';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(180, 60);
+
+                    ctx.lineTo(215, 15);
+
+                    ctx.lineTo(250, 60);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    renderDifferences(ctx, diffs, isRightCanvas, diffScale);
+
+                }
+
+            },
+
+            {
+
+                name: "인도 아그라 타지마할",
+
+                desc: "무굴 제국의 황제가 아내를 추모하기 위해 순백의 대리석으로 지은 아름다운 무덤입니다.",
+
+                draw: (ctx, diffs, isRightCanvas, diffScale) => {
+
+                    // 아침 이슬 하늘 배경
+
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+
+                    skyGrad.addColorStop(0, '#fbcfe8');
+
+                    skyGrad.addColorStop(0.5, '#ccfbf1');
+
+                    skyGrad.addColorStop(1, '#99f6e4');
+
+                    ctx.fillStyle = skyGrad;
+
+                    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+
+ 
+
+                    // 앞마당 수조 반사 연못
+
+                    ctx.fillStyle = '#115e59';
+
+                    ctx.fillRect(0, 230, ctx.canvas.width, 50);
+
+
+ 
+
+                    // 타지마할 기단
+
+                    ctx.fillStyle = '#f8fafc';
+
+                    ctx.fillRect(120, 180, 240, 50);
+
+                    ctx.fillStyle = '#cbd5e1';
+
+                    ctx.fillRect(110, 220, 260, 10);
+
+
+ 
+
+                    // 중앙 거대한 돔
+
+                    ctx.fillStyle = '#f1f5f9';
+
+                    ctx.beginPath();
+
+                    ctx.arc(240, 110, 45, Math.PI, 0, false);
+
+                    ctx.lineTo(240, 180);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 좌우 작은 돔
+
+                    ctx.fillStyle = '#e2e8f0';
+
+                    ctx.beginPath();
+
+                    ctx.arc(170, 140, 18, Math.PI, 0, false);
+
+                    ctx.lineTo(170, 180);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+                    ctx.beginPath();
+
+                    ctx.arc(310, 140, 18, Math.PI, 0, false);
+
+                    ctx.lineTo(310, 180);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    // 첨탑 (미나레트) 좌우
+
+                    ctx.fillStyle = '#f1f5f9';
+
+                    ctx.fillRect(90, 100, 12, 120);
+
+                    ctx.fillRect(378, 100, 12, 120);
+
+                    // 첨탑 머리
+
+                    ctx.fillStyle = '#94a3b8';
+
+                    ctx.fillRect(86, 95, 20, 5);
+
+                    ctx.fillRect(374, 95, 20, 5);
+
+
+ 
+
+                    // 정문 아치형 터널
+
+                    ctx.fillStyle = '#e2e8f0';
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(210, 180);
+
+                    ctx.lineTo(210, 140);
+
+                    ctx.quadraticCurveTo(240, 120, 270, 140);
+
+                    ctx.lineTo(270, 180);
+
+                    ctx.closePath();
+
+                    ctx.fill();
+
+
+ 
+
+                    renderDifferences(ctx, diffs, isRightCanvas, diffScale);
+
+                }
+
+            }
+
+        ];
+
+
+ 
+
+        // --- 헬퍼 그리기 함수 ---
+
+        function drawCloud(ctx, x, y, size) {
+
+            ctx.beginPath();
+
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+
+            ctx.arc(x + size * 0.6, y - size * 0.2, size * 0.8, 0, Math.PI * 2);
+
+            ctx.arc(x + size * 1.2, y, size * 0.6, 0, Math.PI * 2);
+
+            ctx.fill();
+
+        }
+
+
+ 
+
+        // --- 틀린 요소 (Differences) 생성 규칙 ---
+
+        // 각 스테이지마다 지정된 위치에 생성할 수 있는 틀린 항목들을 정의합니다.
+
+        // x, y 좌표는 480 x 280 해상도를 기준으로 비율화됩니다.
+
+        // type에 따라 원본과 수정본에서 다르게 드로잉합니다.
+
+        const DIFF_TEMPLATES = [
+
+            // Level 1: 에펠탑 틀린 요소
+
+            [
+
+                { id: 1, x: 80, y: 60, r: 18, desc: "구름 모양", type: "hide" }, // 왼쪽엔 있는데 오른쪽엔 없음
+
+                { id: 2, x: 380, y: 100, r: 22, desc: "구름 유무", type: "hide" },
+
+                { id: 3, x: 240, y: 35, r: 12, desc: "피뢰침 안테나 길이", type: "scale_rod" }, // 오른쪽 기둥 안테나가 더 짧거나 길어짐
+
+                { id: 4, x: 240, y: 120, r: 15, desc: "중간 전망대 구멍", type: "color_gate" }, // 전망대 아래 색상 다름
+
+                { id: 5, x: 240, y: 235, r: 25, desc: "아치 구조물 유무", type: "extra_arch" }
+
+            ],
+
+            // Level 2: 자유의 여신상 틀린 요소
+
+            [
+
+                { id: 1, x: 80, y: 100, r: 20, desc: "태양의 유무", type: "hide" },
+
+                { id: 2, x: 275, y: 38, r: 15, desc: "횃불 불꽃 색상", type: "torch_color" },
+
+                { id: 3, x: 240, y: 75, r: 16, desc: "왕관 가시 개수", type: "crown_spikes" },
+
+                { id: 4, x: 195, y: 220, r: 15, desc: "기단 받침대 창문", type: "base_window" },
+
+                { id: 5, x: 370, y: 160, r: 15, desc: "지나가는 갈매기 새", type: "bird" }
+
+            ],
+
+            // Level 3: 피라미드 틀린 요소
+
+            [
+
+                { id: 1, x: 380, y: 60, r: 18, desc: "달의 형태 변경", type: "moon_shape" },
+
+                { id: 2, x: 220, y: 100, r: 15, desc: "피라미드 꼭대기 황금 캡", type: "gold_cap" },
+
+                { id: 3, x: 370, y: 160, r: 18, desc: "작은 피라미드 각도", type: "pyramid_skew" },
+
+                { id: 4, x: 440, y: 40, r: 12, desc: "별자리 위치", type: "star_missing" },
+
+                { id: 5, x: 150, y: 240, r: 15, desc: "낙타 실루엣 유무", type: "camel" }
+
+            ],
+
+            // Level 4: 빅벤 틀린 요소
+
+            [
+
+                { id: 1, x: 300, y: 70, r: 20, desc: "구름의 크기", type: "cloud_size" },
+
+                { id: 2, x: 215, y: 95, r: 15, desc: "시계 문자판 시각", type: "clock_time" },
+
+                { id: 3, x: 215, y: 20, r: 12, desc: "지붕 꼭대기 깃발", type: "flag" },
+
+                { id: 4, x: 80, y: 180, r: 15, desc: "강가의 돛단배", type: "boat" },
+
+                { id: 5, x: 245, y: 160, r: 14, desc: "시계탑 창문 개수", type: "window_missing" }
+
+            ],
+
+            // Level 5: 타지마할 틀린 요소
+
+            [
+
+                { id: 1, x: 240, y: 110, r: 22, desc: "중앙 돔 꼭대기 장식", type: "dome_top" },
+
+                { id: 2, x: 90, y: 120, r: 15, desc: "왼쪽 미나레트 첨탑 층수", type: "tower_stripe" },
+
+                { id: 3, x: 378, y: 120, r: 15, desc: "오른쪽 첨탑 지붕 유무", type: "tower_roof" },
+
+                { id: 4, x: 240, y: 155, r: 16, desc: "정문 아치 내부 무늬", type: "arch_pattern" },
+
+                { id: 5, x: 240, y: 250, r: 20, desc: "연못 속 반사 대칭", type: "reflection" }
+
+            ]
+
+        ];
+
+
+ 
+
+        // --- 틀린 그림 렌더링 세부 구현 ---
+
+        function renderDifferences(ctx, diffs, isRightCanvas, diffScale) {
+
+            diffs.forEach(diff => {
+
+                // diffScale: 난이도가 올라갈수록 틀린 부위 타격(정답인정) 범위와 크기가 줄어들도록 보정
+
+                const scale = diffScale || 1.0;
+
+
+ 
+
+                // 만약 오른쪽 캔버스에서 해당 틀린부분이 이미 '발견'되었다면, 원본처럼 보존하여 표현합니다.
+
+                // 발견되지 않았을 때만 '틀린 속성'을 그립니다.
+
+                const shouldDrawDifference = isRightCanvas && !diff.found;
+
+
+ 
+
+                ctx.save();
+
+                if (shouldDrawDifference) {
+
+                    // 오른쪽 전용 변형 드로잉
+
+                    switch (diff.type) {
+
+                        case "hide":
+
+                            // 요소를 투명하게 지워버리기 (배경색과 유사하게 덮어쓰기)
+
+                            ctx.fillStyle = ctx.strokeStyle = 'rgba(0,0,0,0)';
+
+                            break;
+
+                        case "scale_rod":
+
+                            // 안테나를 완전히 없앰
+
+                            ctx.fillStyle = '#3b82f6';
+
+                            ctx.fillRect(diff.x - 10, diff.y - 20, 20, 40);
+
+                            break;
+
+                        case "color_gate":
+
+                            ctx.fillStyle = '#ea580c';
+
+                            ctx.fillRect(diff.x - 15, diff.y - 5, 30, 10);
+
+                            break;
+
+                        case "extra_arch":
+
+                            // 문구멍을 가려버림
+
+                            ctx.fillStyle = '#15803d';
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 25 * scale, 0, Math.PI * 2);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "torch_color":
+
+                            ctx.fillStyle = '#eab308'; // 불꽃 색상이 주황에서 노랑으로 변경
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 8, 0, Math.PI * 2);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "crown_spikes":
+
+                            // 왕관 뿔을 밀어버림
+
+                            ctx.fillStyle = '#ec4899'; // 하늘색으로 덮기
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 16, 0, Math.PI*2);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "base_window":
+
+                            // 창문 추가
+
+                            ctx.fillStyle = '#0f172a';
+
+                            ctx.fillRect(diff.x - 5, diff.y - 5, 10, 10);
+
+                            break;
+
+                        case "bird":
+
+                            // 새 실루엣 추가
+
+                            ctx.strokeStyle = '#334155';
+
+                            ctx.lineWidth = 2;
+
+                            ctx.beginPath();
+
+                            ctx.moveTo(diff.x - 10, diff.y);
+
+                            ctx.quadraticCurveTo(diff.x - 5, diff.y - 8, diff.x, diff.y);
+
+                            ctx.quadraticCurveTo(diff.x + 5, diff.y - 8, diff.x + 10, diff.y);
+
+                            ctx.stroke();
+
+                            break;
+
+                        case "moon_shape":
+
+                            // 보름달을 초승달로 변경
+
+                            ctx.fillStyle = '#1e1b4b'; // 밤하늘색으로 갉아먹기
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x - 8, diff.y, 18, 0, Math.PI * 2);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "gold_cap":
+
+                            // 꼭대기 피라미드 황금캡을 보라색으로 칠하기
+
+                            ctx.fillStyle = '#a855f7';
+
+                            ctx.beginPath();
+
+                            ctx.moveTo(diff.x, diff.y);
+
+                            ctx.lineTo(diff.x - 10, diff.y + 12);
+
+                            ctx.lineTo(diff.x + 10, diff.y + 12);
+
+                            ctx.closePath();
+
+                            ctx.fill();
+
+                            break;
+
+                        case "pyramid_skew":
+
+                            // 조그만 피라미드 평평화
+
+                            ctx.fillStyle = '#1e1b4b'; // 지우기
+
+                            ctx.fillRect(diff.x - 30, diff.y - 30, 60, 45);
+
+                            break;
+
+                        case "star_missing":
+
+                            // 반짝이는 큰 별 하나 배치
+
+                            ctx.fillStyle = '#fde047';
+
+                            ctx.fillRect(diff.x, diff.y, 5, 5);
+
+                            break;
+
+                        case "camel":
+
+                            // 오아시스 낙타 한마리 실루엣 드로잉
+
+                            ctx.fillStyle = '#78350f';
+
+                            ctx.fillRect(diff.x - 5, diff.y - 5, 12, 8);
+
+                            ctx.fillRect(diff.x + 2, diff.y - 12, 4, 8);
+
+                            break;
+
+                        case "cloud_size":
+
+                            // 추가 뭉게구름 형성
+
+                            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 25, 0, Math.PI*2);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "clock_time":
+
+                            // 바늘 회전각 완전 변경
+
+                            ctx.fillStyle = '#fef08a';
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 16, 0, Math.PI*2);
+
+                            ctx.fill();
+
+                            ctx.strokeStyle = '#000';
+
+                            ctx.lineWidth = 2;
+
+                            ctx.beginPath();
+
+                            ctx.moveTo(diff.x, diff.y);
+
+                            ctx.lineTo(diff.x - 10, diff.y + 5);
+
+                            ctx.stroke();
+
+                            break;
+
+                        case "flag":
+
+                            // 붉은 깃발 달기
+
+                            ctx.fillStyle = '#ef4444';
+
+                            ctx.beginPath();
+
+                            ctx.moveTo(diff.x, diff.y);
+
+                            ctx.lineTo(diff.x + 12, diff.y - 6);
+
+                            ctx.lineTo(diff.x, diff.y - 12);
+
+                            ctx.closePath();
+
+                            ctx.fill();
+
+                            break;
+
+                        case "boat":
+
+                            // 돛단배 그려넣기
+
+                            ctx.fillStyle = '#020617';
+
+                            ctx.fillRect(diff.x - 8, diff.y, 16, 4);
+
+                            ctx.beginPath();
+
+                            ctx.moveTo(diff.x, diff.y);
+
+                            ctx.lineTo(diff.x, diff.y - 10);
+
+                            ctx.lineTo(diff.x + 6, diff.y - 5);
+
+                            ctx.closePath();
+
+                            ctx.fillStyle = '#f8fafc';
+
+                            ctx.fill();
+
+                            break;
+
+                        case "window_missing":
+
+                            // 중간 창문 가림막
+
+                            ctx.fillStyle = '#ca8a04';
+
+                            ctx.fillRect(diff.x - 6, diff.y - 15, 12, 30);
+
+                            break;
+
+                        case "dome_top":
+
+                            // 꼭대기 뾰족 꼬챙이 삭제
+
+                            ctx.fillStyle = '#99f6e4';
+
+                            ctx.fillRect(diff.x - 5, diff.y - 20, 10, 20);
+
+                            break;
+
+                        case "tower_stripe":
+
+                            // 보라색 줄무늬 추가
+
+                            ctx.fillStyle = '#7c3aed';
+
+                            ctx.fillRect(diff.x - 6, diff.y - 20, 12, 8);
+
+                            ctx.fillRect(diff.x - 6, diff.y, 12, 8);
+
+                            break;
+
+                        case "tower_roof":
+
+                            // 둥근 지붕 씌우기
+
+                            ctx.fillStyle = '#475569';
+
+                            ctx.beginPath();
+
+                            ctx.arc(diff.x, diff.y, 8, Math.PI, 0, false);
+
+                            ctx.fill();
+
+                            break;
+
+                        case "arch_pattern":
+
+                            // 격자무늬 삽입
+
+                            ctx.strokeStyle = '#94a3b8';
+
+                            ctx.lineWidth = 1;
+
+                            ctx.strokeRect(diff.x - 8, diff.y - 8, 16, 16);
+
+                            break;
+
+                        case "reflection":
+
+                            // 반사 물결 왜곡 (붉은 빛)
+
+                            ctx.fillStyle = '#e11d48';
+
+                            ctx.fillRect(diff.x - 15, diff.y, 30, 4);
+
+                            break;
+
+                    }
+
+                } else if (!isRightCanvas) {
+
+                    // 왼쪽 원본 캔버스에서 특정 템플릿 맞춤형으로 기본 데코레이션 그리기
+
+                    // (오른쪽과 틀림을 극대화하기 위한 원본 전용 오브젝트 드로잉)
+
+                    if (diff.type === "bird") {
+
+                        // 원본에는 새가 없음
+
+                    } else if (diff.type === "camel") {
+
+                        // 원본에는 낙타가 없음
+
+                    } else if (diff.type === "flag") {
+
+                        // 원본에는 깃발 없음
+
+                    } else if (diff.type === "boat") {
+
+                        // 원본에 보트 없음
+
+                    }
+
+                }
+
+                ctx.restore();
+
+            });
+
+        }
+
+
+ 
+
+        // --- 글로벌 게임 상태 변수 ---
+
+        let currentLevel = 1;      // 최대 5레벨
+
+        let foundCount = 0;        // 현재 스테이지에서 찾은 개수
+
+        let lifeCount = 5;         // 남은 목숨
+
+        let timeLeft = 180;        // 제한시간 3분 = 180초
+
+        let timerInterval = null;
+
+        let activeDifferences = []; // 현재 스테이지에서 활성화된 오답 리스트
+
+        let hintCount = 3;         // 남은 힌트 횟수
+
+
+ 
+
+        // 캔버스 객체 정보
+
+        const leftCanvas = document.getElementById('canvas-left');
+
+        const rightCanvas = document.getElementById('canvas-right');
+
+        const leftCtx = leftCanvas.getContext('2d');
+
+        const rightCtx = rightCanvas.getContext('2d');
+
+
+ 
+
+        // 반응형 해상도 조절용 가상 기준 크기
+
+        const V_WIDTH = 480;
+
+        const V_HEIGHT = 280;
+
+
+ 
+
+        // UI 요소들
+
+        const levelDisplay = document.getElementById('level-display');
+
+        const timerDisplay = document.getElementById('timer-display');
+
+        const timerContainer = document.getElementById('timer-container');
+
+        const heartContainer = document.getElementById('heart-container');
+
+        const foundDisplay = document.getElementById('found-display');
+
+        const stageDiffDisplay = document.getElementById('stage-difficulty');
+
+        const landmarkTitle = document.getElementById('landmark-title');
+
+        const landmarkDesc = document.getElementById('landmark-desc');
+
+        const feedbackLayer = document.getElementById('feedback-layer');
+
+        const hintCountDisplay = document.getElementById('hint-count');
+
+
+ 
+
+        // 모달 요소들
+
+        const modalContainer = document.getElementById('modal-container');
+
+        const modalBox = document.getElementById('modal-box');
+
+        const modalIcon = document.getElementById('modal-icon');
+
+        const modalTitle = document.getElementById('modal-title');
+
+        const modalMessage = document.getElementById('modal-message');
+
+        const modalBtn = document.getElementById('modal-btn');
+
+
+ 
+
+        // --- 초기 세팅 및 크기 맞춤 ---
+
+        function resizeCanvases() {
+
+            const containers = [
+
+                document.getElementById('canvas-left-container'),
+
+                document.getElementById('canvas-right-container')
+
+            ];
+
+
+ 
+
+            // 캔버스 크기를 컨테이너 레이아웃에 맞춰 정밀 세팅 (반응형 대응)
+
+            const w = containers[0].clientWidth;
+
+            const h = containers[0].clientHeight;
+
+
+ 
+
+            leftCanvas.width = w;
+
+            leftCanvas.height = h;
+
+            rightCanvas.width = w;
+
+            rightCanvas.height = h;
+
+
+ 
+
+            drawStage();
+
+            // 정답 마커(동그라미) 재구성
+
+            renderFoundMarkers();
+
+        }
+
+
+ 
+
+        window.addEventListener('resize', resizeCanvases);
+
+
+ 
+
+        // --- 게임 시작/재시작 컨트롤러 ---
+
+        function initGame() {
+
+            currentLevel = 1;
+
+            lifeCount = 5;
+
+            hintCount = 3;
+
+            showStartModal();
+
+        }
+
+
+ 
+
+        function startStage(level) {
+
+            currentLevel = level;
+
+            foundCount = 0;
+
+            timeLeft = 180; // 3분 리셋
+
+           
+
+
+            // 난이도 상승 연출: 힌트 범위 및 틀린그림 히트박스 영역 축소
+
+            const diffScale = Math.max(0.6, 1.2 - (level * 0.12));
+
+
+ 
+
+            // 레벨에 맞는 랜드마크 정보 매핑
+
+            const lData = LANDMARKS[level - 1];
+
+            landmarkTitle.textContent = lData.name;
+
+            landmarkDesc.textContent = lData.desc;
+
+
+ 
+
+            // 난이도 명칭 텍스트 반영
+
+            const difficulties = ["보통 (Lv.1)", "상승 (Lv.2)", "도전 (Lv.3)", "어려움 (Lv.4)", "극한 (Lv.5)"];
+
+            stageDiffDisplay.textContent = `현재 난이도: ${difficulties[level - 1]}`;
+
+
+ 
+
+            // 활성화될 틀린그림 5개 세팅 (기본 위치 복사 및 찾음 여부 false 리셋)
+
+            const templates = DIFF_TEMPLATES[level - 1];
+
+            activeDifferences = templates.map(t => ({
+
+                ...t,
+
+                found: false,
+
+                currentRadius: t.r * diffScale // 레벨 상승할수록 판정 원이 좁아짐
+
+            }));
+
+
+ 
+
+            // UI 갱신
+
+            updateUI();
+
+           
+
+
+            // 드로잉
+
+            drawStage();
+
+            feedbackLayer.innerHTML = ''; // 이전 마커 초기화
+
+
+ 
+
+            // 타이머 기동
+
+            clearInterval(timerInterval);
+
+            timerContainer.classList.remove('pulse-red', 'bg-rose-950');
+
+            timerDisplay.classList.remove('text-rose-500');
+
+            timerDisplay.classList.add('text-white');
+
+           
+
+
+            timerInterval = setInterval(() => {
+
+                timeLeft--;
+
+                updateTimerDisplay();
+
+
+ 
+
+                if (timeLeft <= 30) {
+
+                    // 30초 이하일 때 경고 펄스
+
+                    timerContainer.classList.add('pulse-red');
+
+                    timerDisplay.classList.add('text-rose-500');
+
+                }
+
+
+ 
+
+                if (timeLeft <= 0) {
+
+                    clearInterval(timerInterval);
+
+                    triggerGameOver("timeover");
+
+                }
+
+            }, 1000);
+
+        }
+
+
+ 
+
+        // 화면 갱신
+
+        function drawStage() {
+
+            const lData = LANDMARKS[currentLevel - 1];
+
+            const diffScale = Math.max(0.65, 1.2 - (currentLevel * 0.12));
+
+
+ 
+
+            // 가상 크기(480x280)에서 현재 디바이스 실사이즈 크기로 비례 드로잉 처리
+
+            leftCtx.save();
+
+            leftCtx.scale(leftCanvas.width / V_WIDTH, leftCanvas.height / V_HEIGHT);
+
+            lData.draw(leftCtx, activeDifferences, false, diffScale);
+
+            leftCtx.restore();
+
+
+ 
+
+            rightCtx.save();
+
+            rightCtx.scale(rightCanvas.width / V_WIDTH, rightCanvas.height / V_HEIGHT);
+
+            lData.draw(rightCtx, activeDifferences, true, diffScale);
+
+            rightCtx.restore();
+
+        }
+
+
+ 
+
+        // 화면에 현재까지 찾은 정답 표시 동그라미 그리기
+
+        function renderFoundMarkers() {
+
+            feedbackLayer.innerHTML = '';
+
+            const wRatio = rightCanvas.width / V_WIDTH;
+
+            const hRatio = rightCanvas.height / V_HEIGHT;
+
+
+ 
+
+            activeDifferences.forEach(diff => {
+
+                if (diff.found) {
+
+                    const marker = document.createElement('div');
+
+                    marker.className = "absolute border-4 border-emerald-400 rounded-full flex items-center justify-center animate-ping-once";
+
+                   
+
+                    // 스케일에 맞춰 절대 포지셔닝
+
+                    const px = diff.x * wRatio;
+
+                    const py = diff.y * hRatio;
+
+                    const radius = diff.currentRadius * Math.max(wRatio, hRatio) * 1.5;
+
+
+ 
+
+                    marker.style.left = `${px - radius}px`;
+
+                    marker.style.top = `${py - radius}px`;
+
+                    marker.style.width = `${radius * 2}px`;
+
+                    marker.style.height = `${radius * 2}px`;
+
+                   
+
+                    // 내부에 미니 체크아이콘
+
+                    marker.innerHTML = '<i class="fa-solid fa-check text-emerald-400 text-xs sm:text-sm drop-shadow-md"></i>';
+
+                    feedbackLayer.appendChild(marker);
+
+                }
+
+            });
+
+        }
+
+
+ 
+
+        // --- 상호작용 및 정오답 체크 ---
+
+        rightCanvas.addEventListener('mousedown', handleCanvasClick);
+
+        rightCanvas.addEventListener('touchstart', (e) => {
+
+            e.preventDefault();
+
+            const touch = e.touches[0];
+
+            handleCanvasClick(touch);
+
+        });
+
+
+ 
+
+        function handleCanvasClick(e) {
+
+            // 게임 오버 혹은 성공 상태일 땐 클릭 제어
+
+            if (lifeCount <= 0 || timeLeft <= 0 || foundCount >= 5) return;
+
+
+ 
+
+            const rect = rightCanvas.getBoundingClientRect();
+
+            // 클라이언트 클릭 좌표 확보
+
+            const clickX = e.clientX - rect.left;
+
+            const clickY = e.clientY - rect.top;
+
+
+ 
+
+            // 렌더 비율 계산
+
+            const wRatio = rightCanvas.width / V_WIDTH;
+
+            const hRatio = rightCanvas.height / V_HEIGHT;
+
+
+ 
+
+            let hitSomething = false;
+
+
+ 
+
+            // 유저가 클릭한 좌표를 480x280 가상 좌표로 역산하여 거리를 비교
+
+            const virtualClickX = clickX / wRatio;
+
+            const virtualClickY = clickY / hRatio;
+
+
+ 
+
+            for (let i = 0; i < activeDifferences.length; i++) {
+
+                const diff = activeDifferences[i];
+
+                if (diff.found) continue;
+
+
+ 
+
+                // 유클리드 거리 공식으로 거리 체크 (오차범위 반영)
+
+                const dist = Math.sqrt(Math.pow(diff.x - virtualClickX, 2) + Math.pow(diff.y - virtualClickY, 2));
+
+
+ 
+
+                // 감지 범위 보정 (난이도가 높을수록 판정 반경이 정밀해짐)
+
+                if (dist <= diff.currentRadius * 1.4) {
+
+                    diff.found = true;
+
+                    foundCount++;
+
+                    hitSomething = true;
+
+                   
+
+                    // 성공 이펙트음 효과 및 오답 서클 렌더링
+
+                    playTone(523.25, 'triangle', 0.1); // 도 (정답음)
+
+                    setTimeout(() => playTone(659.25, 'triangle', 0.15), 100); // 미
+
+                   
+
+                    renderFoundMarkers();
+
+                    updateUI();
+
+
+ 
+
+                    // 정답 폭죽 파티클 효과 (체크 마커 위치 기준)
+
+                    createCelebrationBubble(clickX, clickY);
+
+
+ 
+
+                    // 5개 모두 찾았는지 여부 판별
+
+                    if (foundCount >= 5) {
+
+                        clearInterval(timerInterval);
+
+                        setTimeout(() => {
+
+                            triggerStageClear();
+
+                        }, 1000);
+
+                    }
+
+                    break;
+
+                }
+
+            }
+
+
+ 
+
+            // 오답 클릭 처리
+
+            if (!hitSomething) {
+
+                lifeCount--;
+
+                updateUI();
+
+                playTone(150, 'sawtooth', 0.25); // 부저음 (오답음)
+
+
+ 
+
+                // 화면 흔들림 효과
+
+                const rightContainer = document.getElementById('canvas-right-container');
+
+                rightContainer.classList.add('shake', 'border-rose-600');
+
+                setTimeout(() => {
+
+                    rightContainer.classList.remove('shake', 'border-rose-600');
+
+                }, 500);
+
+
+ 
+
+                // 오답 X 마커 생성
+
+                createWrongMarker(clickX, clickY);
+
+
+ 
+
+                if (lifeCount <= 0) {
+
+                    clearInterval(timerInterval);
+
+                    triggerGameOver("dead");
+
+                }
+
+            }
+
+        }
+
+
+ 
+
+        // 정답을 맞췄을 때 뿜어져 나오는 비주얼 버블 이펙트
+
+        function createCelebrationBubble(x, y) {
+
+            for (let i = 0; i < 10; i++) {
+
+                const p = document.createElement('div');
+
+                p.className = "absolute w-3 h-3 rounded-full bg-yellow-400 pointer-events-none";
+
+                p.style.left = `${x}px`;
+
+                p.style.top = `${y}px`;
+
+               
+
+
+                // 불꽃 퍼지는 속도/방향 무작위 지정
+
+                const angle = Math.random() * Math.PI * 2;
+
+                const speed = 2 + Math.random() * 5;
+
+                const vx = Math.cos(angle) * speed;
+
+                const vy = Math.sin(angle) * speed;
+
+
+ 
+
+                feedbackLayer.appendChild(p);
+
+
+ 
+
+                let opacity = 1;
+
+                let px = x;
+
+                let py = y;
+
+
+ 
+
+                const anim = setInterval(() => {
+
+                    px += vx;
+
+                    py += vy;
+
+                    opacity -= 0.05;
+
+                    p.style.left = `${px}px`;
+
+                    p.style.top = `${py}px`;
+
+                    p.style.opacity = opacity;
+
+
+ 
+
+                    if (opacity <= 0) {
+
+                        clearInterval(anim);
+
+                        p.remove();
+
+                    }
+
+                }, 30);
+
+            }
+
+        }
+
+
+ 
+
+        // 오답 마커 (X 표시)
+
+        function createWrongMarker(x, y) {
+
+            const xMarker = document.createElement('div');
+
+            xMarker.className = "absolute text-rose-500 font-extrabold text-2xl pointer-events-none transition-all duration-500 transform scale-150 opacity-100 flex items-center justify-center";
+
+            xMarker.style.left = `${x - 12}px`;
+
+            xMarker.style.top = `${y - 12}px`;
+
+            xMarker.innerHTML = '<i class="fa-solid fa-xmark drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]"></i>';
+
+            feedbackLayer.appendChild(xMarker);
+
+
+ 
+
+            setTimeout(() => {
+
+                xMarker.style.transform = 'scale(1) translateY(-15px)';
+
+                xMarker.style.opacity = '0';
+
+                setTimeout(() => xMarker.remove(), 500);
+
+            }, 300);
+
+        }
+
+
+ 
+
+        // --- 힌트 시스템 ---
+
+        document.getElementById('btn-hint').addEventListener('click', () => {
+
+            if (hintCount <= 0) {
+
+                showFloatingMsg("사용 가능한 힌트가 없습니다!");
+
+                return;
+
+            }
+
+
+ 
+
+            // 아직 안 찾은 것 중에서 하나 선택
+
+            const unFound = activeDifferences.filter(d => !d.found);
+
+            if (unFound.length === 0) return;
+
+
+ 
+
+            // 랜덤 선택
+
+            const target = unFound[Math.floor(Math.random() * unFound.length)];
+
+           
+
+
+            hintCount--;
+
+            hintCountDisplay.textContent = hintCount;
+
+
+ 
+
+            // 해당 좌표 영역에 일시적으로 큼직한 노란색 포커스 링 깜빡이기
+
+            const wRatio = rightCanvas.width / V_WIDTH;
+
+            const hRatio = rightCanvas.height / V_HEIGHT;
+
+            const px = target.x * wRatio;
+
+            const py = target.y * hRatio;
+
+
+ 
+
+            const hintRing = document.createElement('div');
+
+            hintRing.className = "absolute border-4 border-dashed border-yellow-400 rounded-full animate-ping pointer-events-none";
+
+            hintRing.style.left = `${px - 35}px`;
+
+            hintRing.style.top = `${py - 35}px`;
+
+            hintRing.style.width = "70px";
+
+            hintRing.style.height = "70px";
+
+
+ 
+
+            feedbackLayer.appendChild(hintRing);
+
+            playTone(880, 'sine', 0.2); // 알림음
+
+
+ 
+
+            setTimeout(() => {
+
+                hintRing.remove();
+
+            }, 2000);
+
+        });
+
+
+ 
+
+        // 처음부터 다시 버튼
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+
+            if(confirm("정말 처음부터 다시 시작하시겠습니까? (레벨 1로 리셋)")) {
+
+                initGame();
+
+            }
+
+        });
+
+
+ 
+
+        // --- 사운드 효과음 (웹 오디오 API 활용으로 별도 오디오 리소스 없음도 호환) ---
+
+        let audioCtx = null;
+
+        function playTone(freq, type, duration) {
+
+            try {
+
+                if (!audioCtx) {
+
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+                }
+
+                const osc = audioCtx.createOscillator();
+
+                const gain = audioCtx.createGain();
+
+               
+
+
+                osc.type = type || 'sine';
+
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+               
+
+
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+               
+
+
+                osc.connect(gain);
+
+                gain.connect(audioCtx.destination);
+
+               
+
+
+                osc.start();
+
+                osc.stop(audioCtx.currentTime + duration);
+
+            } catch(e) {
+
+                // 브라우저 오디오 보안 제한 우회/무시
+
+            }
+
+        }
+
+
+ 
+
+        // --- UI 상태 동기화 ---
+
+        function updateUI() {
+
+            levelDisplay.textContent = currentLevel;
+
+            foundDisplay.textContent = `${foundCount} / 5`;
+
+            hintCountDisplay.textContent = hintCount;
+
+            updateTimerDisplay();
+
+
+ 
+
+            // 하트 드로잉
+
+            heartContainer.innerHTML = '';
+
+            for (let i = 0; i < 5; i++) {
+
+                const heart = document.createElement('i');
+
+                if (i < lifeCount) {
+
+                    heart.className = "fa-solid fa-heart text-rose-500 animate-pulse";
+
+                } else {
+
+                    heart.className = "fa-regular fa-heart text-gray-600";
+
+                }
+
+                heartContainer.appendChild(heart);
+
+            }
+
+        }
+
+
+ 
+
+        function updateTimerDisplay() {
+
+            const minutes = Math.floor(timeLeft / 60);
+
+            const seconds = timeLeft % 60;
+
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        }
+
+
+ 
+
+        // 하단 플로팅 토스트 메시지
+
+        function showFloatingMsg(txt) {
+
+            const msg = document.createElement('div');
+
+            msg.className = "fixed bottom-16 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-yellow-500/50 text-yellow-300 px-6 py-2.5 rounded-full shadow-lg z-50 font-bold text-sm animate-bounce";
+
+            msg.innerText = txt;
+
+            document.body.appendChild(msg);
+
+            setTimeout(() => msg.remove(), 2000);
+
+        }
+
+
+ 
+
+        // --- 모달 화면 관리 (성공, 실패, 레벨 클리어) ---
+
+        function showStartModal() {
+
+            modalContainer.classList.remove('hidden', 'opacity-0');
+
+            modalBox.className = "bg-gradient-to-b from-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 max-w-md w-full border-2 border-purple-500/40 text-center shadow-2xl transition-all";
+
+            modalIcon.innerHTML = '<i class="fa-solid fa-plane-departure text-yellow-400"></i>';
+
+            modalTitle.innerText = "세계 랜드마크 여행";
+
+            modalMessage.innerHTML = "각 나라의 대표 랜드마크 5곳을 탐험해보세요!<br>한 게임당 숨겨진 틀린그림은 총 <b>5개</b>이며,<br>난이도는 매 스테이지마다 점차 어려워집니다.<br><br><span class='text-rose-400 font-semibold'>목숨: 5개 • 제한시간: 3분</span>";
+
+            modalBtn.innerText = "여행 출발하기 (START)";
+
+            modalBtn.className = "w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg transition-all active:scale-95";
+
+           
+
+
+            modalBtn.onclick = () => {
+
+                modalContainer.classList.add('hidden', 'opacity-0');
+
+                startStage(1);
+
+                // 브라우저 오디오 콘텍스트 사용자 활성화 활성용
+
+                playTone(440, 'sine', 0.1);
+
+            };
+
+        }
+
+
+ 
+
+        function triggerStageClear() {
+
+            modalContainer.classList.remove('hidden', 'opacity-0');
+
+            modalBox.className = "bg-gradient-to-b from-slate-900 to-emerald-950 rounded-3xl p-6 sm:p-10 max-w-md w-full border-2 border-emerald-500/40 text-center shadow-2xl transition-all";
+
+            modalIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+
+            modalTitle.innerText = `STAGE ${currentLevel} 성공!`;
+
+           
+
+
+            const lData = LANDMARKS[currentLevel - 1];
+
+            modalMessage.innerHTML = `<span class='text-emerald-300 font-bold'>${lData.name}</span>을 완벽하게 마스터했습니다!<br>남은 시간: <b>${timeLeft}초</b><br>남은 목숨: <b>${lifeCount}개</b><br><br>다음 단계는 더 높은 집중력이 요구됩니다!`;
+
+
+ 
+
+            if (currentLevel < LANDMARKS.length) {
+
+                modalBtn.innerText = "다음 나라로 이동";
+
+                modalBtn.className = "w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg transition-all active:scale-95";
+
+                modalBtn.onclick = () => {
+
+                    modalContainer.classList.add('hidden', 'opacity-0');
+
+                    startStage(currentLevel + 1);
+
+                };
+
+            } else {
+
+                // 최종 엔딩 모달
+
+                modalIcon.innerHTML = '<i class="fa-solid fa-trophy text-yellow-400 text-7xl"></i>';
+
+                modalTitle.innerText = "🎉 대단합니다! 완주 성공 🎉";
+
+                modalMessage.innerHTML = "세계 모든 랜드마크의 숨겨진 틀린그림을 완벽히 정복하셨습니다!<br>당신은 진정한 공간지각력의 마스터이십니다!";
+
+                modalBtn.innerText = "처음부터 다시하기";
+
+                modalBtn.className = "w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg transition-all active:scale-95";
+
+                modalBtn.onclick = () => {
+
+                    initGame();
+
+                };
+
+            }
+
+            playTone(523.25, 'sine', 0.1);
+
+            setTimeout(() => playTone(659.25, 'sine', 0.1), 100);
+
+            setTimeout(() => playTone(783.99, 'sine', 0.2), 200);
+
+        }
+
+
+ 
+
+        function triggerGameOver(reason) {
+
+            modalContainer.classList.remove('hidden', 'opacity-0');
+
+            modalBox.className = "bg-gradient-to-b from-slate-900 to-rose-950 rounded-3xl p-6 sm:p-10 max-w-md w-full border-2 border-rose-500/40 text-center shadow-2xl transition-all";
+
+            modalIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500 text-6xl"></i>';
+
+            modalTitle.innerText = "게임 오버 (GAME OVER)";
+
+           
+
+
+            if (reason === "dead") {
+
+                modalMessage.innerHTML = "조금 신중하게 골라볼까요?<br>남아있는 하트 목숨을 모두 소진하셨습니다.";
+
+            } else {
+
+                modalMessage.innerHTML = "시간이 모두 흘렀습니다!<br>랜드마크의 5가지 차이점을 3분 안에 찾아내는 데 아쉽게 실패했습니다.";
+
+            }
+
+
+ 
+
+            modalBtn.innerText = "이 스테이지 다시 도전하기";
+
+            modalBtn.className = "w-full bg-gradient-to-r from-rose-500 to-orange-600 hover:from-rose-600 hover:to-orange-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg transition-all active:scale-95";
+
+            modalBtn.onclick = () => {
+
+                modalContainer.classList.add('hidden', 'opacity-0');
+
+                lifeCount = 5; // 하트 재지급
+
+                startStage(currentLevel);
+
+            };
+
+        }
+
+
+ 
+
+        // --- 초기 로딩 진입 ---
+
+        window.onload = function() {
+
+            // 반응형 캔버스 기본 리사이징 처리 후 게임 모달 대기
+
+            resizeCanvases();
+
+            initGame();
+
+        }
+
+    </script>
+
+</body>
+
+</html>
